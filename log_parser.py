@@ -1,3 +1,4 @@
+import argparse
 import csv
 import re
 from collections import defaultdict
@@ -38,7 +39,7 @@ def read_attempts(lines, today):
     return attempts
 
 
-def find_findings(attempts):
+def find_findings(attempts, threshold=THRESHOLD, window=WINDOW):
     """Return one finding for each burst of failed logins."""
     findings = []
 
@@ -47,9 +48,9 @@ def find_findings(attempts):
 
         # Find bursts. Overlapping windows are joined into one burst.
         bursts = []
-        for start in range(len(failures) - THRESHOLD + 1):
-            end = start + THRESHOLD - 1
-            if failures[end][0] - failures[start][0] <= WINDOW:
+        for start in range(len(failures) - threshold + 1):
+            end = start + threshold - 1
+            if failures[end][0] - failures[start][0] <= window:
                 if bursts and start <= bursts[-1][1]:
                     bursts[-1][1] = end
                 else:
@@ -61,9 +62,9 @@ def find_findings(attempts):
             last_fail = burst[-1][0]
 
             # A success counts from the moment the burst is flagged (also while it
-            # is still going on) until WINDOW after the last failure.
-            flagged_at = burst[THRESHOLD - 1][0]
-            success = any(flagged_at <= when <= last_fail + WINDOW
+            # is still going on) until window after the last failure.
+            flagged_at = burst[threshold - 1][0]
+            success = any(flagged_at <= when <= last_fail + window
                           for when, user in data["Accepted"])
 
             findings.append({
@@ -98,10 +99,28 @@ def write_report(findings, path):
         writer.writerows(findings)
 
 
+def positive(text):
+    """Accept only whole numbers above zero."""
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
 def main():
-    with open("auth.log") as log_file:
+    options = argparse.ArgumentParser(description="Flag repeated failed SSH logins.")
+    options.add_argument("logfile", nargs="?", default="auth.log",
+                         help="log file to read (default: auth.log)")
+    options.add_argument("--threshold", type=positive, default=THRESHOLD,
+                         help="failures that raise an alert (default: 5)")
+    options.add_argument("--window", type=positive, default=10,
+                         help="time window in minutes (default: 10)")
+    args = options.parse_args()
+
+    with open(args.logfile) as log_file:
         attempts = read_attempts(log_file, date.today())
-    findings = find_findings(attempts)
+    findings = find_findings(attempts, args.threshold,
+                             timedelta(minutes=args.window))
     print_summary(findings)
     write_report(findings, "report.csv")
     print(f"\nReport written to report.csv ({len(findings)} finding(s)).")

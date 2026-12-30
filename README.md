@@ -5,8 +5,9 @@ A Python tool that reads SSH authentication logs and flags repeated failed login
 ## Features
 
 - Reads successful and failed SSH logins (password or key).
-- Flags an IP address with 5 or more failures within 10 minutes (MEDIUM).
+- Flags an IP address with repeated failures within a time window (MEDIUM). The default is 5 failures in 10 minutes.
 - Raises the severity to HIGH if that IP then logs in successfully.
+- Lets you choose the log file, threshold and time window from the command line.
 - Works out the missing year, including logs that cross from December into January.
 - Prints a summary and saves the findings to `report.csv`.
 - Includes automated tests.
@@ -21,6 +22,18 @@ In the project folder:
 
 ```bash
 py log_parser.py
+```
+
+With your own settings:
+
+```bash
+py log_parser.py auth.log --threshold 3 --window 5
+```
+
+To see all options:
+
+```bash
+py log_parser.py --help
 ```
 
 ## How to test
@@ -51,6 +64,6 @@ The years shown depend on the date the tool is run.
 ## Future improvements
 
 - ISO 8601 timestamps.
-- Command-line options for the file name, threshold and time window.
+- Counts of unrelated and broken log lines.
 
 The sample log is made up for learning purposes.
