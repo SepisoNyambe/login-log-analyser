@@ -9,6 +9,7 @@ A Python tool that reads SSH authentication logs and flags repeated failed login
 - Raises the severity to HIGH if that IP then logs in successfully.
 - Works out the missing year, including logs that cross from December into January.
 - Prints a summary and saves the findings to `report.csv`.
+- Includes automated tests.
 
 ## Requirements
 
@@ -22,7 +23,13 @@ In the project folder:
 py log_parser.py
 ```
 
-On Linux or macOS, use `python3 log_parser.py`.
+## How to test
+
+```bash
+py -m unittest
+```
+
+On Linux or macOS, use `python3` instead of `py`.
 
 ## Example output
 
@@ -45,6 +52,5 @@ The years shown depend on the date the tool is run.
 
 - ISO 8601 timestamps.
 - Command-line options for the file name, threshold and time window.
-- Automated tests.
 
 The sample log is made up for learning purposes.
