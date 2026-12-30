@@ -1,0 +1,2 @@
+ip,users,failures,first_failure,last_failure,success_after,rule,severity
+192.0.2.10,admin;guest;root,5,2026-12-28T10:00:01,2026-12-28T10:03:20,True,Success after flagged failures,HIGH

@@ -7,3 +7,4 @@ Dec 28 10:03:10 server sshd[1302]: Failed password for root from 192.0.2.10 port
 Dec 28 10:03:20 server sshd[1303]: Failed password for root from 192.0.2.10 port 51238 ssh2
 Dec 28 10:04:00 server sshd[1304]: Failed password for sepiso from 203.0.113.5 port 60001 ssh2
 Dec 28 10:04:30 server sshd[1305]: Failed password for sepiso from 203.0.113.5 port 60002 ssh2
+Dec 28 10:05:00 server sshd[1306]: Accepted password for root from 192.0.2.10 port 51239 ssh2

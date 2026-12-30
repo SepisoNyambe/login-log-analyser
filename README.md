@@ -1,132 +1,46 @@
+# Login Log Analyser
 
+A Python tool that reads SSH authentication logs and flags repeated failed logins.
 
-\# Login Log Analyser
+## Features
 
+- Reads successful and failed SSH logins (password or key).
+- Flags an IP address with 5 or more failures within 10 minutes (MEDIUM).
+- Raises the severity to HIGH if that IP then logs in successfully.
+- Prints a summary and saves the findings to `report.csv`.
 
+## Requirements
 
-A Python-based cybersecurity tool that analyses SSH authentication logs to identify repeated failed login attempts and potential brute-force activity.
+Python 3. No extra packages are needed.
 
+## How to run
 
-
-\## Features
-
-
-
-\- Parses SSH authentication log entries.
-
-\- Extracts usernames, source IP addresses and login timestamps.
-
-\- Identifies successful and failed password login attempts.
-
-\- Detects repeated failed login attempts using a sliding time window.
-
-\- Generates an alert when an IP address reaches the configured failure threshold.
-
-
-
-\## Technologies Used
-
-
-
-\- Python 3
-
-\- Regular expressions (`re`)
-
-\- Datetime
-
-\- Collections (`defaultdict` and `deque`)
-
-
-
-\## How It Works
-
-
-
-The analyser reads an authentication log file and extracts relevant login information. Failed login attempts are grouped by source IP address and tracked within a rolling 10-minute window.
-
-
-
-When an IP address reaches five failed login attempts within that window, the script generates an alert.
-
-
-
-\## How to Run
-
-
-
-1\. Clone this repository:
-
-
+In the project folder:
 
 ```bash
-
-git clone https://github.com/YOUR-USERNAME/login-log-analyser.git
-
+py log_parser.py
 ```
 
+On Linux or macOS, use `python3 log_parser.py`.
 
-
-2\. Navigate to the project directory:
-
-
-
-```bash
-
-cd login-log-analyser
-
-```
-
-
-
-3\. Run the Python script:
-
-
-
-```bash
-
-python log\_parser.py
-
-```
-
-
-
-The script uses the included `auth.log` sample file.
-
-
-
-\## Example Output
-
-
+## Example output
 
 ```text
+[HIGH] 192.0.2.10 - 5 failed logins (2026-12-28T10:00:01 to 2026-12-28T10:03:20), users: admin;guest;root, success after: True
 
-192.0.2.10 - 5 failed logins within 0:10:00
-
+Report written to report.csv (1 finding(s)).
 ```
 
+## Limitations
 
+- Supports only traditional timestamps (for example `Dec 28 10:00:01`).
+- The year is fixed at 2026 in the code.
+- Slow attacks, or attacks spread across many IP addresses, can be missed.
 
-\## Future Improvements
+## Future improvements
 
+- ISO 8601 timestamps and year rollover.
+- Command-line options for the file name, threshold and time window.
+- Automated tests.
 
-
-\- Add alerts for successful logins following repeated failures.
-
-\- Support additional authentication log formats.
-
-\- Export alerts to CSV.
-
-\- Add automated tests.
-
-\- Allow users to configure detection thresholds through command-line arguments.
-
-
-
-\## Disclaimer
-
-
-
-The included log file contains synthetic authentication data for educational and cybersecurity practice purposes.
-
-
-
+The sample log is made up for learning purposes.
