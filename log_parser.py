@@ -1,7 +1,7 @@
 import csv
 import re
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 # Pattern for Failed and Accepted OpenSSH lines
 PATTERN = re.compile(
@@ -12,16 +12,30 @@ PATTERN = re.compile(
 
 THRESHOLD = 5
 WINDOW = timedelta(minutes=10)
-YEAR = 2026
 
 # For each IP, keep its failed and accepted attempts as (time, user)
 attempts = defaultdict(lambda: {"Failed": [], "Accepted": []})
+
+# The log has no year, so we work it out while reading.
+today = date.today()
+year = None
+last_month = None
 
 with open("auth.log") as log_file:
     for line in log_file:
         match = PATTERN.search(line)
         if match:
-            when = datetime.strptime(f"{YEAR} " + match["time"], "%Y %b %d %H:%M:%S")
+            month = datetime.strptime(match["time"][:3], "%b").month
+            day = int(match["time"][4:6])
+            if year is None:
+                # A first entry dated later than today must be from last year.
+                year = today.year
+                if (month, day) > (today.month, today.day):
+                    year -= 1
+            elif last_month == 12 and month == 1:
+                year += 1  # the log has crossed into a new year
+            last_month = month
+            when = datetime.strptime(f"{year} " + match["time"], "%Y %b %d %H:%M:%S")
             attempts[match["ip"]][match["result"]].append((when, match["user"]))
 
 findings = []
